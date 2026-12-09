@@ -1,0 +1,34 @@
+name: Deploy to Firebase Hosting
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Check Firebase is configured
+        id: cfg
+        env:
+          SA: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
+        run: |
+          if [ -z "$SA" ] || grep -q REPLACE_WITH .firebaserc; then
+            echo "Firebase not configured yet (secret FIREBASE_SERVICE_ACCOUNT or .firebaserc project id missing). Skipping."
+            echo "ready=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "ready=true" >> "$GITHUB_OUTPUT"
+          fi
+      - uses: actions/setup-node@v4
+        if: steps.cfg.outputs.ready == 'true'
+        with: { node-version: 22, cache: npm }
+      - run: npm ci && npm run build
+        if: steps.cfg.outputs.ready == 'true'
+      - uses: FirebaseExtended/action-hosting-deploy@v0
+        if: steps.cfg.outputs.ready == 'true'
+        with:
+          repoToken: ${{ secrets.GITHUB_TOKEN }}
+          firebaseServiceAccount: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
+          channelId: live
