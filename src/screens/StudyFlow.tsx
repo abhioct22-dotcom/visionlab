@@ -71,7 +71,7 @@ export function StudyFlow({ data, initial, onPrefs, onSave, onSetup, onClose }: 
     briefDates()
       .then((d) => {
         setDates(d);
-        setDate((cur) => (cur && d.includes(cur) ? cur : cur ?? d[0]));
+        setDate((cur) => (cur && d.includes(cur) ? cur : d[0]));
       })
       .catch(() => setErr('Could not reach Dhaara. Check your connection and try again.'));
   }, [source, dates.length]);
