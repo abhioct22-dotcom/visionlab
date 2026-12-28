@@ -13,7 +13,7 @@ export function Progress({ data }: { data: AppData }) {
   const [mod, setMod] = useState<ModuleId>('tumblingE');
   const [tm, setTm] = useState<TrainingMode>('binocular');
   const sessions = useMemo(() => data.sessions.filter((s) => (s.trainingMode ?? 'binocular') === tm), [data.sessions, tm]);
-  const modIds = tm === 'dichoptic' ? DICHOPTIC_IDS : tm === 'integration' ? INTEGRATION_IDS : MODULE_IDS;
+  const modIds: ModuleId[] = tm === 'dichoptic' ? DICHOPTIC_IDS : tm === 'integration' ? INTEGRATION_IDS : tm === 'monocular' ? [...MODULE_IDS, 'study'] : MODULE_IDS;
   const eye = data.protocols.monocular?.trainedEye ?? 'right';
   const modeNames: Record<TrainingMode, string> = {
     binocular: 'Both eyes',

@@ -12,6 +12,7 @@ interface Props {
   onSetup: (m: ProtocolMode) => void;
   onOverrideRest: () => void;
   onAbout: () => void;
+  onStudy: () => void;
 }
 
 export const MODULE_ICON: Record<ModuleId, string> = {
@@ -26,6 +27,7 @@ export const MODULE_ICON: Record<ModuleId, string> = {
   dichObject: '◓',
   dichBlocks: '▦',
   stereoRds: '⁘',
+  study: '§',
 };
 const MODE_ICON: Record<ProtocolMode, string> = { monocular: '◉', dichoptic: '◑', integration: '∞' };
 
@@ -45,7 +47,7 @@ function HeroArt() {
   );
 }
 
-export function Home({ data, onStart, onSetup, onOverrideRest, onAbout }: Props) {
+export function Home({ data, onStart, onSetup, onOverrideRest, onAbout, onStudy }: Props) {
   const today = dayKey(new Date());
   const mins = minutesByDay(data.sessions).get(today) ?? 0;
   const resting = data.restDay === today;
@@ -124,6 +126,17 @@ export function Home({ data, onStart, onSetup, onOverrideRest, onAbout }: Props)
           </button>
         </div>
       )}
+
+      <div className="card study-card">
+        <div className="card-head">
+          <h2>{data.protocols.monocular?.trainedEye === 'left' ? 'Left' : 'Right'}-eye study</h2>
+          <span className="pill">Dhaara</span>
+        </div>
+        <p>Read today's case briefs or bare acts in large, well-spaced text, then answer the brief's questions.</p>
+        <button className="btn btn-primary big" disabled={resting} onClick={onStudy}>
+          Study with one eye
+        </button>
+      </div>
 
       <h2 className="section-title">Eye-specific training</h2>
       <div className="module-list">

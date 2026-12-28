@@ -9,7 +9,8 @@ export type ModuleId =
   | 'dichOdd'
   | 'dichObject'
   | 'dichBlocks'
-  | 'stereoRds';
+  | 'stereoRds'
+  | 'study';
 
 export const MODULE_IDS: ModuleId[] = [
   'tumblingE',
@@ -36,6 +37,39 @@ export interface Settings {
   mixedModules: ModuleId[];
   reduceMotion: boolean;
   theme: 'dark' | 'light';
+  /** Study reader look, remembered between sessions. */
+  reader?: ReaderPrefs;
+}
+
+export type ReaderFont = 'atkinson' | 'serif' | 'sans';
+export type ReaderTheme = 'paper' | 'night' | 'contrast';
+export type ReaderLang = 'en' | 'hi';
+export interface ReaderPrefs {
+  fontPx: number;
+  font: ReaderFont;
+  lineHeight: number;
+  /** Extra letter spacing in em. */
+  letterSpacing: number;
+  /** Extra word spacing in em. */
+  wordSpacing: number;
+  theme: ReaderTheme;
+  /** Highlight one sentence at a time and dim the rest. */
+  guide: boolean;
+  lang: ReaderLang;
+}
+
+/** What was read in a study session (content comes from Dhaara). */
+export interface StudyInfo {
+  source: 'brief' | 'act';
+  /** brief: "YYYY-MM-DD/subject"; act: "ACT:section,section". */
+  ref: string;
+  title: string;
+  lang: ReaderLang;
+  words: number;
+  fontPx: number;
+  font: ReaderFont;
+  quizCorrect: number;
+  quizTotal: number;
 }
 
 /** Stimulus parameters actually shown on a trial (screen units, uncalibrated). */
@@ -162,6 +196,8 @@ export interface SessionRecord {
   leftEyeContrastPct?: number;
   /** Integration mode: what the user reported on the fusion check. */
   fusionReport?: string;
+  /** Study reading sessions only. */
+  study?: StudyInfo;
   endedBy: SessionEnd;
   blocks: BlockSummary[];
 }

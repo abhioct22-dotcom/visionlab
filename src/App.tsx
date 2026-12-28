@@ -9,6 +9,7 @@ import { Settings } from './screens/Settings';
 import { About } from './screens/About';
 import { SessionFlow } from './screens/SessionFlow';
 import { ProtocolForm } from './screens/ProtocolForm';
+import { StudyFlow, parseStudyHash, type StudyTarget } from './screens/StudyFlow';
 import { emptyData, loadData, requestPersistentStorage, saveData } from './lib/storage';
 import { dayKey } from './lib/stats';
 import type { AppData, ModuleId, ProtocolMode, TrainingMode } from './lib/types';
@@ -28,6 +29,11 @@ export default function App() {
   const [session, setSession] = useState<{ modules: ModuleId[]; mode: 'mixed' | 'single'; trainingMode: TrainingMode } | null>(null);
   const [setup, setSetup] = useState<ProtocolMode | null>(null);
   const [saveError, setSaveError] = useState(false);
+  // A link from Dhaara (#study/...) opens study reading straight away.
+  const [study, setStudy] = useState<{ target: StudyTarget | null } | null>(() => {
+    const t = parseStudyHash(location.hash);
+    return t ? { target: t } : null;
+  });
 
   const [user, setUser] = useState<SyncUser | null>(null);
   const [syncState, setSyncState] = useState<{ status: 'idle' | 'syncing' | 'synced' | 'error'; at?: string; error?: string }>({ status: 'idle' });
@@ -89,7 +95,7 @@ export default function App() {
 
   useEffect(() => {
     window.scrollTo(0, 0);
-  }, [tab, about, session, setup, data.consentAcceptedAt]);
+  }, [tab, about, session, setup, study, data.consentAcceptedAt]);
 
   if (!data.consentAcceptedAt) {
     return <Consent onAccept={() => update((d) => ({ ...d, consentAcceptedAt: new Date().toISOString() }))} />;
@@ -121,6 +127,30 @@ export default function App() {
                 setSetup(null);
               }
             : undefined
+        }
+      />
+    );
+  }
+
+  if (study && !setup) {
+    return (
+      <StudyFlow
+        data={data}
+        initial={study.target}
+        onPrefs={(reader) => update((d) => ({ ...d, settings: { ...d.settings, reader } }))}
+        onSetup={() => setSetup('monocular')}
+        onClose={() => {
+          setStudy(null);
+          setTab('home');
+          if (location.hash) history.replaceState(null, '', location.pathname + location.search);
+        }}
+        onSave={(rec, symptom, red) =>
+          update((d) => ({
+            ...d,
+            sessions: rec ? [...d.sessions, rec] : d.sessions,
+            symptoms: symptom ? [...d.symptoms, symptom] : d.symptoms,
+            restDay: red ? dayKey(new Date()) : d.restDay,
+          }))
         }
       />
     );
@@ -166,6 +196,7 @@ export default function App() {
           onSetup={(m) => setSetup(m)}
           onOverrideRest={() => update((d) => ({ ...d, restDay: null }))}
           onAbout={() => setAbout(true)}
+          onStudy={() => setStudy({ target: null })}
         />
       ) : tab === 'progress' ? (
         <Progress data={data} />
