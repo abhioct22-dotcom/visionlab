@@ -11,6 +11,7 @@ import { dichOdd } from './DichOdd';
 import { dichObject } from './DichObject';
 import { dichBlocks } from './DichBlocks';
 import { stereoRds } from './StereoRds';
+import { study } from './Study';
 
 export const MODULES: Record<ModuleId, ModuleDef> = {
   tumblingE,
@@ -24,4 +25,5 @@ export const MODULES: Record<ModuleId, ModuleDef> = {
   dichObject,
   dichBlocks,
   stereoRds,
+  study,
 };
